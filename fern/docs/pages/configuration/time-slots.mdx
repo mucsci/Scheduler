@@ -3,7 +3,7 @@ title: Time slots
 description: Time grids, meeting patterns, fixed starts, overlap alignment, and adjacency settings.
 ---
 
-<Schema type="TimeSlotConfig-Input" />
+<Schema type="TimeSlotConfig" />
 
 Both numeric settings are positive integers. `max_time_gap` is used by same-faculty hard rules and the packing
 objectives described under **Scheduling rules and objectives**. `times` supplies the weekday blocks; `classes`
@@ -23,7 +23,7 @@ Each of `MON`, `TUE`, `WED`, `THU`, and `FRI` must be present with at least one 
 }
 ```
 
-<Schema type="TimeBlock-Input" />
+<Schema type="TimeBlock" />
 
 `end` must be later than `start`. Multiple blocks per day are allowed. Candidate starts advance from `start` by
 `spacing` until the complete meeting would no longer fit.

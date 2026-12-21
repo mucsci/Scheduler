@@ -1,7 +1,6 @@
 """Tests for Pydantic configuration models (target: full coverage of config.py)."""
 
 import json
-from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
@@ -182,7 +181,7 @@ def test_time_slot_config_invalid_day_via_validate() -> None:
         min_time_overlap=45,
     )
     with pytest.raises(ValueError, match="Invalid day"):
-        cast(Callable[[], None], cfg.validate)()
+        TimeSlotConfig.model_validate(cfg)
 
 
 def test_time_slot_config_invalid_day_key() -> None:
