@@ -572,8 +572,25 @@
           "title": "Labs",
           "type": "array"
         },
+        "course_catalog": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Course"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "All valid course IDs, including unoffered courses. Defaults to IDs in courses.\n\nPython type: `list[Course] | None`.",
+          "title": "Course Catalog"
+        },
         "courses": {
-          "description": "List of course configurations\n\nPython type: `list[CourseConfig]`.",
+          "description": "Course sections to schedule this term\n\nPython type: `list[CourseConfig]`.",
           "example": [
             {
               "capacity": 24,

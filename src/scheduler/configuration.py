@@ -57,7 +57,11 @@ def _canonicalize_configuration_value(value):
 
 
 def _configuration_fingerprint(config: CombinedConfig) -> str:
-    canonical_data = _canonicalize_configuration_value(config.model_dump(mode="python"))
+    data = config.model_dump(mode="python")
+    # Preserve fingerprints for configurations created before the optional catalog.
+    if config.config.course_catalog is None:
+        data["config"].pop("course_catalog", None)
+    canonical_data = _canonicalize_configuration_value(data)
     canonical = json.dumps(canonical_data, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
 
