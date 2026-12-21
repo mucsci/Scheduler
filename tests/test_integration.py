@@ -313,6 +313,20 @@ def test_no_lab_schedule_uses_internal_no_lab_value(minimal_config_path: Path) -
     assert schedule[0].lab_index is None
 
 
+def test_no_lab_course_uses_all_meetings_of_lab_pattern(minimal_config_path: Path) -> None:
+    data = json.loads(minimal_config_path.read_text(encoding="utf-8"))
+    data["config"]["courses"][0].update(lab=[], reserve_room_during_lab=False)
+    scheduler = Scheduler(CombinedConfig(**data))
+    schedule = next(scheduler.get_models())
+    section = schedule[0]
+    assert section.lab is None
+    assert section.lab_index is None
+    assert [time.day.name for time in section.time.physical_lecture_times()] == ["MON", "WED"]
+    audit = scheduler.audit_schedule(schedule)
+    assert audit.is_valid
+    assert {item.resource for item in audit.resource_usage} == {"R1"}
+
+
 def test_z3_symbol_generation_accepts_colliding_display_names(minimal_config_path: Path) -> None:
     data = json.loads(minimal_config_path.read_text(encoding="utf-8"))
     data["config"]["rooms"] = [

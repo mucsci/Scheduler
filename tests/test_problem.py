@@ -118,6 +118,14 @@ def test_problem_separates_lab_and_no_lab_domains_for_same_credits() -> None:
         }
     )
 
+    # An explicit lecture pattern can duplicate a lab pattern's lecture times.
+    data["time_slot_config"]["classes"].append(
+        {
+            "credits": 4,
+            "meetings": [{"day": "MON", "duration": 110}, {"day": "WED", "duration": 110}],
+            "start_time": "10:00",
+        }
+    )
     problem = SchedulingProblem.from_config(config_from(data))
     lab_slots = problem.compatible_slots(problem.courses[0])
     lecture_slots = problem.compatible_slots(problem.courses[1])
@@ -126,6 +134,8 @@ def test_problem_separates_lab_and_no_lab_domains_for_same_credits() -> None:
     assert all(slot.has_lab() for slot in lab_slots)
     assert all(not slot.has_lab() for slot in lecture_slots)
     assert set(lab_slots).isdisjoint(lecture_slots)
+    assert all(slot.model_copy(update={"lab_index": None}) in lecture_slots for slot in lab_slots)
+    assert len(lecture_slots) == len(lab_slots) + 1
 
 
 def test_problem_supports_globally_empty_labs_and_snapshots_preferences() -> None:

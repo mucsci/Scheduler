@@ -189,10 +189,11 @@ def test_lab_only_pattern_ignores_unused_undersized_lecture_room() -> None:
     assert not any(item.kind == "course_room_capacity_coverage" for item in diagnosis.capacity_analysis)
 
 
-def test_roomless_physical_lecture_pattern_is_rejected() -> None:
+@pytest.mark.parametrize("lab_marked", [False, True])
+def test_roomless_physical_lecture_pattern_is_rejected(lab_marked: bool) -> None:
     data = minimal_config_data()
-    data["config"]["courses"][0].update({"room": [], "lab": []})
-    data["time_slot_config"]["classes"][0]["meetings"] = [{"day": "MON", "duration": 110, "lab": False}]
+    data["config"]["courses"][0].update({"room": [], "lab": [], "reserve_room_during_lab": False})
+    data["time_slot_config"]["classes"][0]["meetings"] = [{"day": "MON", "duration": 110, "lab": lab_marked}]
 
     with pytest.raises(ValidationError, match="run without a room"):
         config_from(data)
