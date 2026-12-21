@@ -7,7 +7,10 @@ title: Course Constraint Scheduler
 
 layout:
   searchbar-placement: header
-  page-width: full
+  page-width: 1480px
+  content-width: 800px
+  sidebar-width: 288px
+  header-height: 64px
 
 navbar-links:
   - type: github
@@ -15,19 +18,32 @@ navbar-links:
 
 colors:
   accent-primary:
-    dark: "#60a5fa"
-    light: "#2563eb"
+    dark: "#eeb111"
+    light: "#614400"
   background:
-    dark: "#0f1117"
+    dark: "#171717"
     light: "#ffffff"
+  border:
+    light: "#deded9"
+    dark: "#454545"
+  sidebar-background:
+    light: "#f1f1ef"
+    dark: "#0a0a0a"
+  header-background:
+    light: "#eeb111"
+    dark: "#0a0a0a"
+  card-background:
+    light: "#ffffff"
+    dark: "#242424"
 
 theme:
+  body: canvas
   page-actions: toolbar
 
 logo:
   dark: docs/assets/logo-dark.svg
   light: docs/assets/logo.svg
-  height: 28
+  height: 32
 
 favicon: docs/assets/favicon.svg
 
@@ -46,11 +62,15 @@ libraries:
     lang: python
 
 navigation:
-  - section: Introduction
+  - section: Get started
+    slug: introduction
+    icon: fa-solid fa-compass
     contents:
-      - page: Welcome
+      - page: First schedule
+        slug: welcome
         path: docs/pages/welcome.mdx
   - section: Configuration
+    icon: fa-solid fa-sliders
     contents:
       - page: Overview and schema
         path: docs/pages/configuration/overview.mdx
@@ -69,12 +89,14 @@ navigation:
       - page: Troubleshooting
         path: docs/pages/configuration/troubleshooting.mdx
   - section: Concepts
+    icon: fa-solid fa-diagram-project
     contents:
       - page: Scheduling rules and objectives
         path: docs/pages/concepts/scheduling-rules.mdx
       - page: Diagnostics and auditing
         path: docs/pages/concepts/diagnostics-auditing.mdx
   - section: Python API
+    icon: fa-solid fa-code
     contents:
       - page: Using the library
         path: docs/pages/python/overview.mdx
@@ -82,11 +104,14 @@ navigation:
         title: Reference
         slug: reference
   - section: REST API
+    icon: fa-solid fa-server
     contents:
       - page: Integration quickstart
         path: docs/pages/rest/quickstart.mdx
-  - api: REST API
+  - api: REST API reference
+    slug: rest-api
   - section: Development
+    icon: fa-solid fa-code-branch
     contents:
       - page: Adding constraints
         path: docs/pages/dev/constraints.mdx

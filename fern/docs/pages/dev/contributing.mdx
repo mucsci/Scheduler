@@ -1,14 +1,22 @@
 ---
 title: Contributing
+subtitle: Prepare a change, check it locally, and preview the documentation.
 description: Branch workflow, style, and full contributor guide on GitHub.
 ---
 
-Thank you for helping improve the Course Constraint Scheduler.
+<CardGroup cols={2}>
+  <Card title="Change a rule" icon="scale-balanced" href="/development/adding-constraints">
+    Keep solving, diagnostics, and auditing consistent.
+  </Card>
+  <Card title="Add a setting" icon="sliders" href="/development/adding-configuration-options">
+    Update the configuration model and generated schemas.
+  </Card>
+</CardGroup>
 
 ## Quick checklist
 
 - Branch from **`main`**, keep commits focused.
-- Run **`uv run pytest`**, **`uv run ruff check .`**, and type checks as described below.
+- Run **`uv run pytest`**, **`uv run ruff check .`**, and type checks as described in [Testing](/development/testing).
 - Update **Fern docs** under **`fern/docs/pages/`** when behavior or configuration changes.
 - Regenerate artifacts when needed before pushing doc-sensitive PRs:
   - `uv run python scripts/export_openapi.py`

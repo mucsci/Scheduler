@@ -1,7 +1,10 @@
 ---
 title: Using the Python library
+subtitle: Load a configuration, generate schedules, and verify the results in Python.
 description: Validate configuration, enumerate schedules, diagnose feasibility, audit results, and export output.
 ---
+
+Use the `config.json` from [your first schedule](/introduction/welcome) for the file-based examples.
 
 ## Install
 
@@ -36,7 +39,7 @@ if not validation.is_valid:
         print(finding.code, finding.path, finding.message)
 ```
 
-Valid input includes a stable `configuration_fingerprint`. See **Diagnostics and auditing** for the validation
+Valid input includes a stable `configuration_fingerprint`. See [Diagnostics and auditing](/concepts/diagnostics-and-auditing) for the validation
 contract.
 
 Global resources are `RoomConfig(name=..., capacity=..., features=..., times=...)` and
@@ -107,7 +110,7 @@ including `ConfigurationValidationResult`, `ScheduleDiagnosis`, `ConstraintDiagn
 `CandidateDomainDiagnostic`, `CapacityDiagnostic`, `DayFeasibilityDiagnostic`,
 `ProvenanceEdge`, `RelaxationSuggestion`, `ScheduleAudit`, `FacultyWorkloadDiagnostic`,
 `ResourceUsageDiagnostic`, and `ObjectiveScoreDiagnostic`. Their complete field documentation is
-available under **Reference**.
+available under [Reference](/python-api/reference/scheduler).
 
 ## Writers
 
@@ -136,12 +139,12 @@ fields rather than the string `None`.
 
 ## Full API surface
 
-See **Reference** for Fern-generated pages covering importable modules, public callables, parameters, exceptions,
+See [Reference](/python-api/reference/scheduler) for Fern-generated pages covering importable modules, public callables, parameters, exceptions,
 execution semantics, and datatype fields. `Scheduler`, `RoomConfig`, and `LabConfig` are public interfaces.
 `SchedulingProblem`, `SolverEngine`, `DiagnosticEngine`, and `ScheduleAuditor` are internal architectural
 components despite being importable from their implementation modules.
 
-## Local regeneration
+<Accordion title="Regenerate the Python reference locally">
 
 After changing a public API or docstring, regenerate the ignored reference from the checked-out source. Fern's
 local library parser requires Node.js 22 and Docker:
@@ -150,3 +153,4 @@ local library parser requires Node.js 22 and Docker:
 npm install -g fern-api@5.75.4
 fern docs md generate --local --library scheduler-python
 ```
+</Accordion>

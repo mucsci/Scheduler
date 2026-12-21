@@ -1,5 +1,6 @@
 ---
 title: Optimizer flags
+subtitle: Tell the solver which preferences to favor among feasible schedules.
 description: Optional optimizer_flags that steer soft objectives on top of hard constraints.
 ---
 
@@ -26,6 +27,12 @@ description: Optional optimizer_flags that steer soft objectives on top of hard 
 - `same_room` and `same_lab` prefer eligible courses taught by one faculty member to share a resource.
 - `pack_rooms` and `pack_labs` prefer different courses to use the same resource at adjacent meetings. Online
   meetings and unreserved lab meetings do not count for `pack_rooms`.
+
+<Tip>
+  Compare [objective scores](/concepts/diagnostics-and-auditing#audit-a-generated-schedule)
+  before and after adding a flag. See [how objectives work](/concepts/scheduling-rules-and-objectives#optimizer-objectives)
+  for the scoring rules.
+</Tip>
 
 ## Practices
 
