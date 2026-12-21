@@ -1669,16 +1669,15 @@ class CombinedConfig(StrictBaseModel):
 
             requires_lab = bool(course.lab)
             resource_patterns = [
-                pattern for pattern in patterns if any(meeting.lab for meeting in pattern.meetings) == requires_lab
+                pattern for pattern in patterns if not requires_lab or any(meeting.lab for meeting in pattern.meetings)
             ]
             if not resource_patterns:
-                expected = "a lab meeting" if requires_lab else "no lab meeting"
                 errors.append(
                     InitErrorDetails(
                         type=PydanticCustomError(
                             "course_pattern_lab_mismatch",
                             'Course "{course_id}" has no enabled class pattern with {expected}',
-                            {"course_id": course.course_id, "expected": expected},
+                            {"course_id": course.course_id, "expected": "a lab meeting"},
                         ),
                         loc=("config", "courses", index, "lab"),
                         input=course.lab,
@@ -1717,7 +1716,7 @@ class CombinedConfig(StrictBaseModel):
                     for pattern in modality_patterns
                     if not any(
                         meeting.delivery == DeliveryMode.IN_PERSON
-                        and (not meeting.lab or course.reserve_room_during_lab)
+                        and (not requires_lab or not meeting.lab or course.reserve_room_during_lab)
                         for meeting in pattern.meetings
                     )
                 ]

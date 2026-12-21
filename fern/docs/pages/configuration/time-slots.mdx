@@ -69,7 +69,7 @@ starts, then retains combinations that satisfy all of these rules:
 - Duplicate complete `TimeSlot` values are removed while preserving generation order.
 
 A pattern may mark at most one meeting with `lab: true`. Courses with non-empty lab candidates can use only
-patterns with one lab meeting; courses with `lab: []` can use only patterns with no lab meeting. Every course credit
-value must have at least one enabled pattern with matching lab presence.
+patterns with one lab meeting. Courses with `lab: []` can use either kind of pattern. They keep every meeting
+and use the lecture room for the lab-marked meeting, even when `reserve_room_during_lab` is false.
 
 Use `disabled` to retain a historical pattern without making it available to the solver.

@@ -63,7 +63,8 @@ assigned resources, and `reserve_room_during_lab` controls whether the lecture r
 - Every `alternate_faculty` entry must name configured faculty and be available for the selected meeting pattern.
 - `online` courses cannot list rooms or labs. An `in_person` or `hybrid` section may use `room: []` only when at
   least one otherwise-compatible pattern has no in-person non-lab meeting and does not reserve a room during its lab.
-- Every course credit value needs an enabled pattern with matching lab presence and matching `modality`.
+- Every course needs an enabled pattern matching its credits and `modality`. Courses with `lab: []` treat any
+  lab-marked meeting as a lecture.
 - A non-empty `lab` list creates exactly one required lab assignment for the section. Model another lab section as
   another complete course-section entry with its own `section_id` and `capacity`.
 - The assigned lab must fit the section `capacity`, provide its required features, and be available for the
