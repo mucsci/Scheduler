@@ -1,1 +1,36 @@
-/* Optional site overrides for Fern docs */
+/* Millersville gold stays visible on both light and dark reading surfaces. */
+:root {
+  --millersville-gold: #eeb111;
+}
+
+#fern-header {
+  border-bottom: 3px solid var(--millersville-gold);
+}
+
+.fern-page-heading::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 4px;
+  margin-top: 0.75rem;
+  background: var(--millersville-gold);
+}
+
+a.fern-card:is(:hover, :focus-visible) {
+  border-color: var(--millersville-gold);
+}
+
+/* Fern lightens accent text in the browser. Keep links legible on white and pale gold. */
+.light :is(a.fern-mdx-link, .fern-breadcrumb-item, .fern-sidebar-link[data-state="active"]) {
+  color: #614400;
+}
+
+.light #fern-header :is(button, a) {
+  color: #171717;
+}
+
+@media (max-width: 400px) {
+  #fern-header [data-fern-logo] img {
+    max-width: 128px;
+  }
+}

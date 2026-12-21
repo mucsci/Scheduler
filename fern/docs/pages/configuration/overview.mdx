@@ -1,61 +1,66 @@
 ---
 title: Configuration overview and schema
+subtitle: Start from a working JSON file and adapt it to your department.
 description: Top-level JSON structure, validation, type aliases, and machine-readable schema for CombinedConfig.
 ---
 
-The Course Constraint Scheduler uses a **JSON** configuration that defines the scheduling problem. Everything is validated with **Pydantic** (`strict=True`, `extra="forbid"`), so typos and unknown keys fail fast with clear errors.
+## Choose a starting file
+
+<CardGroup cols={2}>
+  <Card title="One section" icon="file-code" href="https://github.com/mucsci/scheduler/blob/main/tests/fixtures/minimal_config.json">
+    Use `tests/fixtures/minimal_config.json` to test one instructor, a lecture, and a lab.
+  </Card>
+  <Card title="Multiple courses" icon="calendar-days" href="https://github.com/mucsci/scheduler/blob/main/example.json">
+    Explore repeated sections and faculty candidates derived from preferences in `example.json`.
+  </Card>
+</CardGroup>
+
+The documentation tests validate both files against `CombinedConfig`. The CLI, Python library,
+and REST [submission endpoint](/rest-api/integration-quickstart#submit-a-configuration) accept the same JSON structure.
 
 ## Top-level structure
 
-<Schema type="CombinedConfig" description={true} />
+| JSON field | What to configure |
+| --- | --- |
+| `config` | Define [rooms and labs](/configuration/rooms-and-labs), [faculty](/configuration/faculty), and [course sections](/configuration/courses). |
+| `time_slot_config` | Set [weekday blocks and class patterns](/configuration/time-slots) for the credits you offer. |
+| `optimizer_flags` | Choose [which preferences to optimize](/configuration/optimizer-flags). |
+| `limit` | Cap the [number of schedules](/configuration/schedule-limit) to generate. |
 
-`config` contains rooms, labs, courses, and faculty. `time_slot_config` defines the time grid and credit-hour
-class patterns; see the dedicated configuration pages for behavior and examples.
+<Schema type="CombinedConfig" description={true} />
 
 ## Validation behavior
 
-- **Cross-references** — Course rooms/labs/faculty/conflicts must name entities that exist in `config`.
-- **Business rules** — e.g. faculty min/max credits, mandatory days, no self-conflicts.
-- **Required capacities** — Resource capacities and each section's expected enrollment are positive integers.
-- **Stable identifiers** — Course, section, faculty, resource, and feature names reject blank values and
-  leading/trailing whitespace.
-- **Strict types** — Times and ranges use fixed string patterns (see below).
-- **No unknown keys** — Every model uses `extra="forbid"`; misspelled or future fields fail validation.
-- **No coercion** — `strict=True` rejects values such as a numeric string where an integer is required.
+<Note>
+  Pydantic rejects unknown keys and values of the wrong type. Use a positive integer like `30`
+  for capacity. A quoted string like `"30"` fails validation.
+</Note>
+
+- Reference existing rooms, labs, faculty, and courses by their exact names or IDs.
+- Give each room and lab a capacity and each section an expected enrollment in `capacity`.
+- Use nonblank identifiers without leading or trailing whitespace, including feature names.
+- Check faculty credit limits, mandatory days, and course conflicts. A course cannot conflict with itself.
 
 ## Type aliases (conceptual)
 
-Times use `HH:MM` (24-hour) and ranges use `HH:MM-HH:MM`; preferences are integers from `0` to `10`; weekdays are
-`MON` through `FRI`. The rendered schemas on the linked pages show the complete field types and constraints.
+| Value | Format | Example |
+| --- | --- | --- |
+| Time | 24-hour `HH:MM` | `09:30` |
+| Range | `HH:MM-HH:MM` | `09:30-12:00` |
+| Preference | Integer from 0 to 10 | `8` |
+| Weekday | `MON` through `FRI` | `WED` |
 
 ## JSON Schema
 
-A generated **JSON Schema** for the full document (`CombinedConfig`) is committed at:
+<Download src="../../assets/combined-config.schema.json">Download combined-config.schema.json</Download>
 
-`fern/docs/assets/combined-config.schema.json`
+Use this schema in your editor to check field names and types. For cross-references and scheduling rules,
+[validate the configuration and diagnose feasibility](/concepts/diagnostics-and-auditing).
 
-You can also fetch it from GitHub:
-[combined-config.schema.json (main)](https://github.com/mucsci/scheduler/raw/main/fern/docs/assets/combined-config.schema.json)
+<Accordion title="Regenerate the schema after changing a model">
+  From the repository root, update `fern/docs/assets/combined-config.schema.json` with the export script.
 
-If you changed config models and need to refresh the schema locally:
-
-```bash
-uv run python scripts/export_config_schema.py
-```
-
-The **REST API** `POST /submit` body matches this shape (same model as `CombinedConfig`).
-
-## Valid complete examples
-
-The repository keeps complete configurations executable instead of duplicating untested JSON in several guides:
-
-- [`tests/fixtures/minimal_config.json`](https://github.com/mucsci/scheduler/blob/main/tests/fixtures/minimal_config.json)
-  is the canonical minimal configuration used by unit, integration, Python, and REST tests.
-- [`example.json`](https://github.com/mucsci/scheduler/blob/main/example.json) is a larger multi-course example,
-  including repeated sections and preference-derived faculty candidates.
-
-The current schema is strict: legacy global room/lab strings and course entries without `capacity` are rejected.
-
-Both files are validated as `CombinedConfig` in the documentation parity tests.
-
-Continue with **Rooms and labs**, **Courses**, **Faculty**, and **Time slots** for field-level detail.
+  ```bash
+  uv run python scripts/export_config_schema.py
+  ```
+</Accordion>

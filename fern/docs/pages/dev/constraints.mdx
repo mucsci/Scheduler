@@ -1,5 +1,6 @@
 ---
 title: Architecture and adding constraints
+subtitle: Trace a rule from the normalized problem to the solver and independent auditor.
 description: How normalized problems, Z3 artifacts, diagnostics, auditing, and the public façade compose.
 ---
 
@@ -25,7 +26,7 @@ Public diagnostic result dataclasses live in `contracts.py`; raw loading and str
    can track the business rule rather than an opaque aggregate formula.
 4. Mirror the rule independently in `ScheduleAuditor`; do not reuse a Z3 expression as the audit implementation.
 5. Add static candidate/capacity/day analysis in `DiagnosticEngine` when the rule has a useful necessary condition.
-6. Update **Scheduling rules and objectives**, relevant configuration pages, and diagnostic guidance.
+6. Update [Scheduling rules and objectives](/concepts/scheduling-rules-and-objectives), relevant configuration pages, and diagnostic guidance.
 
 Keep tracked constraints granular enough that a subset-minimal core identifies one actionable business rule.
 Aggregating unrelated faculty, course, or resource rules under one tracker makes cores and repair sets less useful.

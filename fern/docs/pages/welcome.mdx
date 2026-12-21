@@ -1,74 +1,75 @@
 ---
-title: Welcome
-description: Get started with the Course Constraint Scheduler — installation, CLI, and where to learn more.
+title: Course Constraint Scheduler
+subtitle: Generate your first course schedule from a JSON file, then check the assigned instructor, room, and lab.
+hide-toc: true
 ---
 
-The **Course Constraint Scheduler** is a constraint satisfaction solver for academic course schedules. It models faculty, capacity-bearing rooms and labs, section enrollment, time patterns, and preferences, then uses the Z3 theorem prover to produce feasible schedules.
+## Create a schedule
 
-## Install
+<Steps>
+  <Step title="Install the scheduler">
+    Use Python 3.12 or later. Run the commands in an active virtual environment.
 
-Requires **Python 3.12+**.
+    <CodeGroup>
+      ```bash title="pip"
+      python -m pip install course-constraint-scheduler
+      ```
+      ```bash title="uv"
+      uv pip install course-constraint-scheduler
+      ```
+    </CodeGroup>
+  </Step>
+  <Step title="Get the CS101 example">
+    The [minimal configuration](https://github.com/mucsci/scheduler/blob/main/tests/fixtures/minimal_config.json)
+    defines one section with a Monday lab and a Wednesday lecture.
 
-```bash
-pip install course-constraint-scheduler
-```
+    ```bash
+    curl -fsSL https://raw.githubusercontent.com/mucsci/scheduler/main/tests/fixtures/minimal_config.json -o config.json
+    ```
+  </Step>
+  <Step title="Generate one schedule">
+    ```bash
+    scheduler config.json --limit 1 --format json --output schedules
+    ```
 
-With [uv](https://docs.astral.sh/uv/):
+    Open `schedules.json`. The first schedule should contain `CS101.01` with instructor `F1`,
+    room `R1`, and lab `L1`. The solver chooses meeting times from the available slots.
+  </Step>
+</Steps>
 
-```bash
-uv add course-constraint-scheduler
-```
+## Choose your workflow
 
-## Command line
+<CardGroup cols={2}>
+  <Card title="Build a configuration" icon="sliders" href="/configuration/overview-and-schema">
+    Define course sections, faculty workloads, rooms, and meeting patterns.
+  </Card>
+  <Card title="Use Python" icon="fa-brands fa-python" href="/python-api/using-the-library">
+    Generate alternatives in a script and export them to CSV or JSON.
+  </Card>
+  <Card title="Connect a REST client" icon="server" href="/rest-api/integration-quickstart">
+    Submit a configuration and retrieve schedules by session ID.
+  </Card>
+  <Card title="Explain a result" icon="magnifying-glass" href="/concepts/diagnostics-and-auditing">
+    Find conflicting rules or audit a schedule against your requirements.
+  </Card>
+</CardGroup>
 
-Generate schedules from a JSON configuration file:
+## Compare alternatives
 
-```bash
-scheduler path/to/config.json --limit 10 --format json --output schedules
-```
+Try the [multi-course example](https://github.com/mucsci/scheduler/blob/main/example.json)
+to see how Z3 resolves competing demands for faculty and rooms. Save it as `example.json`.
 
-Interactive mode (fewer options):
+<CodeGroup>
+  ```bash title="Interactive"
+  scheduler example.json --limit 5
+  ```
+  ```bash title="CSV"
+  scheduler example.json --limit 10 --format csv --output alternatives
+  ```
+  ```bash title="JSON"
+  scheduler example.json --limit 10 --format json --output alternatives
+  ```
+</CodeGroup>
 
-```bash
-scheduler path/to/config.json --limit 5
-```
-
-Use `scheduler --help` for all flags.
-
-## REST server
-
-Run the HTTP API (see **REST API** in the sidebar):
-
-```bash
-scheduler-server --port 8000 --host 0.0.0.0 --log-level info
-```
-
-Interactive OpenAPI UI: `http://localhost:8000/docs/`
-
-For end-to-end session flow (submit -> schedule_id -> next/count/delete), use **REST API -> Integration quickstart**.
-
-## Python library
-
-```python
-from scheduler import Scheduler, load_config_from_file
-from scheduler.config import CombinedConfig
-
-config = load_config_from_file(CombinedConfig, "config.json")
-scheduler = Scheduler(config)
-for schedule in scheduler.get_models():
-    for course in schedule:
-        print(course.as_csv())
-```
-
-More detail: **Python API → Using the library** and **Reference**.
-
-## Example configuration
-
-The repository includes [`example.json`](https://github.com/mucsci/scheduler/blob/main/example.json) for full demos and `tests/fixtures/minimal_config.json` for a smaller fixture.
-
-## Next steps
-
-- **Configuration** — JSON format for rooms, courses, faculty, time slots, limits, and optimizer flags.
-- **Concepts** — exact hard rules, objectives, validation, diagnosis, repairs, and auditing.
-- **REST API** — session-based HTTP API for web integrations.
-- **Development** — extending constraints, config, tests, and contributions.
+Use `scheduler --help` for all options. The [schedule limit](/configuration/schedule-limit)
+sets an upper bound on how many distinct schedules you receive.

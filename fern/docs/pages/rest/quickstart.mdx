@@ -1,15 +1,19 @@
 ---
 title: REST API integration
+subtitle: Create a session, request schedules, and release server resources with curl.
 description: Validate input, manage schedule sessions, generate models, diagnose feasibility, audit results, and clean up.
 ---
 
 The REST API stores sessions in one process's memory. Submit a configuration once, receive a `schedule_id`, and use
 that id for generation, diagnosis, auditing, and lifecycle operations.
 
+Save the [example configuration](https://github.com/mucsci/scheduler/blob/main/example.json) as
+`example.json`. Use one terminal for the server and another for the requests.
+
 ## Start the server
 
 ```bash
-scheduler-server --port 8000 --host 0.0.0.0 --log-level info --workers 16
+scheduler-server --port 8000 --host 127.0.0.1 --log-level info --workers 16
 ```
 
 `--workers` controls the shared Z3 thread pool, not Uvicorn processes. The server always runs one Uvicorn process,
@@ -55,8 +59,15 @@ they require the scheduler. Failed initialization removes the session and return
 
 ## Generate schedules
 
+Set `SESSION` to the full URL using the `endpoint` from **your** submission response.
+Keep using this terminal for the remaining requests.
+
 ```bash
-curl -X POST "http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b/next"
+SESSION="http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b"
+```
+
+```bash
+curl -X POST "$SESSION/next"
 ```
 
 `next` generates, retains, and returns one schedule. Generated indices are zero-based and append-only. Reaching the
@@ -69,7 +80,7 @@ capacity.
 To enumerate the remainder in the background:
 
 ```bash
-curl -X POST "http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b/generate_all"
+curl -X POST "$SESSION/generate_all"
 ```
 
 The response confirms the current and target count without waiting for generation. At most one background run is
@@ -80,12 +91,12 @@ than returning a generation-conflict response.
 ## Inspect and explain
 
 ```bash
-curl "http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b/count"
-curl "http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b/status"
-curl "http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b/index/0"
-curl "http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b/details"
-curl "http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b/diagnosis"
-curl "http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b/audit/0"
+curl "$SESSION/count"
+curl "$SESSION/status"
+curl "$SESSION/index/0"
+curl "$SESSION/details"
+curl "$SESSION/diagnosis"
+curl "$SESSION/audit/0"
 ```
 
 - `count` is a non-blocking count and completion snapshot.
@@ -96,7 +107,7 @@ curl "http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b/audit
 - `diagnosis` checks hard feasibility without consuming a model.
 - `audit/{index}` independently validates and scores an existing retained model.
 
-See **Diagnostics and auditing** for the diagnostic and audit contracts.
+See [Diagnostics and auditing](/concepts/diagnostics-and-auditing) for the diagnostic and audit contracts.
 
 ### Session status values
 
@@ -131,17 +142,18 @@ The generated **REST API reference** contains every request and response schema.
 
 ## Cleanup and expiry
 
-Deferred deletion:
-
-```bash
-curl -X DELETE "http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b/delete"
-```
-
-Immediate, idempotent cleanup:
-
-```bash
-curl -X POST "http://localhost:8000/schedules/f9f2c906-5a00-4b78-a0dd-31f3240fbf4b/cleanup"
-```
+<Tabs>
+  <Tab title="Deferred deletion">
+    ```bash
+    curl -X DELETE "$SESSION/delete"
+    ```
+  </Tab>
+  <Tab title="Immediate cleanup">
+    ```bash
+    curl -X POST "$SESSION/cleanup"
+    ```
+  </Tab>
+</Tabs>
 
 Cleanup removes the session and requests cancellation of queued initialization or background generation. Work
 already running in a solver thread may finish internally, but the session is no longer addressable.
@@ -179,8 +191,10 @@ the REST server; CLI and direct Python callers remain bounded only by configurat
 
 ## Deployment and security
 
-The server has no built-in authentication. Put internet-facing deployments behind a trusted reverse proxy, API
-gateway, or private network and apply authentication and rate limiting there.
+<Warning>
+  The server has no built-in authentication. Put internet-facing deployments behind a trusted reverse proxy, API
+  gateway, or private network and apply authentication and rate limiting there.
+</Warning>
 
 Set `CORS_ORIGINS` to a comma-separated allowlist when credentialed browser requests are needed. When unset, the
 server allows all origins without credentials. Do not run multiple independent server processes if callers expect

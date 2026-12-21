@@ -1,6 +1,7 @@
 ---
 title: Adding configuration options
-description: Extend Pydantic models in config.py, validation, and JSON schema for new knobs.
+subtitle: Add a field to the JSON configuration and carry it through validation, solving, and auditing.
+description: Extend Pydantic models in config.py, validation, and JSON schema for new settings.
 ---
 
 User-visible JSON is defined by **`src/scheduler/config.py`** using Pydantic v2 **`StrictBaseModel`** (`extra="forbid"`, `strict=True`).
