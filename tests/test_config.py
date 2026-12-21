@@ -856,8 +856,8 @@ def test_combined_config_requires_matching_course_pattern() -> None:
 
 def test_combined_config_requires_matching_lab_pattern() -> None:
     data = json.loads((Path(__file__).parent / "fixtures" / "minimal_config.json").read_text(encoding="utf-8"))
-    data["config"]["courses"][0]["lab"] = []
-    with pytest.raises(ValidationError, match="no lab meeting"):
+    data["time_slot_config"]["classes"][0]["meetings"][0]["lab"] = False
+    with pytest.raises(ValidationError, match="with a lab meeting"):
         CombinedConfig(**data)
 
 

@@ -20,8 +20,8 @@ online sections and separately modeled lab-only sections with `reserve_room_duri
 - A course with a non-empty `lab` list receives exactly one lab assignment for its lab-marked meeting.
 - The assigned lab must fit the section capacity, provide all required lab features, and be available for that
   meeting. Additional lab sections are represented as additional course-section entries.
-- A course with `lab: []` uses a no-lab pattern and its generated `lab` and `lab_index` values are `null`.
-- The meeting pattern must have matching credits, lab presence, and course modality.
+- A course with `lab: []` treats any lab-marked meeting as a lecture. Its generated `lab` and `lab_index` values are `null`.
+- The meeting pattern must have matching credits and course modality.
 - The assigned pattern must fit entirely within the assigned faculty member's availability and every listed
   `alternate_faculty` member's availability.
 

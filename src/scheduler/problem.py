@@ -256,14 +256,12 @@ class SchedulingProblem:
             )
 
         courses: list[Course] = []
-        required_credits: set[int] = set()
         course_counts: dict[str, int] = defaultdict(int)
         course_config_paths: dict[str, str] = {}
         course_faculty_origins: dict[str, str] = {}
         course_policies: dict[str, CoursePolicy] = {}
         for index, course_config in enumerate(config.courses):
             course_counts[course_config.course_id] += 1
-            required_credits.add(course_config.credits)
             course_faculty = (
                 list(course_config.faculty)
                 if course_config.faculty is not None
@@ -317,9 +315,18 @@ class SchedulingProblem:
         generator = TimeSlotGenerator(full_config.time_slot_config)
         slots: list[TimeSlot] = []
         slot_ranges: dict[int, tuple[int, int]] = {}
-        for credits in sorted(required_credits):
+        lecture_only_credits = {course.credits for course in courses if not course.labs}
+        lab_credits = {course.credits for course in courses if course.labs}
+        for credits in sorted(lecture_only_credits | lab_credits):
             low = len(slots)
-            slots.extend(generator.time_slots(credits))
+            credit_slots = generator.time_slots(credits)
+            if credits in lecture_only_credits:
+                # Keep the full meeting schedule, but count the designated lab as a lecture.
+                lectures = [slot.model_copy(update={"lab_index": None}) for slot in credit_slots]
+                if credits in lab_credits:
+                    lectures = credit_slots + lectures
+                credit_slots = list(dict.fromkeys(lectures))
+            slots.extend(credit_slots)
             slot_ranges[credits] = (low, len(slots) - 1)
 
         problem = cls(
