@@ -1,4 +1,5 @@
 import json
+from typing import cast
 
 from ..json_types import CourseInstanceJSON
 from ..models import CourseInstance
@@ -67,9 +68,9 @@ class JSONWriter:
             exit can emit one compact outer array. Stdout-backed writers print the
             individual schedule immediately as compact JSON.
         """
-        schedule_data = []
-        for course_instance in schedule:
-            schedule_data.append(course_instance.model_dump(by_alias=True, exclude_none=True))
+        schedule_data = [
+            cast(CourseInstanceJSON, course.model_dump(by_alias=True, exclude_none=True)) for course in schedule
+        ]
         if self.filename:
             self.schedules.append(schedule_data)
         else:

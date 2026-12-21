@@ -639,7 +639,7 @@ class TimeSlotConfig(StrictBaseModel):
     """
 
     @model_validator(mode="after")
-    def validate(self):
+    def validate_time_slots(self):
         """
         Validate the completeness and usability of a time-slot configuration.
 
@@ -1066,7 +1066,7 @@ class FacultyConfig(StrictBaseModel):
         return v
 
     @model_validator(mode="after")
-    def validate(self):
+    def validate_workload(self):
         """
         Validate workload limits and mandatory-day availability for one faculty member.
 
@@ -1228,7 +1228,7 @@ class SchedulerConfig(StrictBaseModel):
     """
 
     @model_validator(mode="after")
-    def validate(self):
+    def validate_references(self):
         """
         Validate uniqueness and all cross-references in scheduler configuration.
 
