@@ -2888,6 +2888,22 @@
               }
             ]
           },
+          "course_catalog": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Course"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Catalog",
+            "description": "All valid course IDs, including unoffered courses. Defaults to IDs in courses.\n\nPython type: `list[Course] | None`."
+          },
           "courses": {
             "items": {
               "$ref": "#/components/schemas/CourseConfig-Input"
@@ -2895,7 +2911,7 @@
             "type": "array",
             "minItems": 1,
             "title": "Courses",
-            "description": "List of course configurations\n\nPython type: `list[CourseConfig]`.",
+            "description": "Course sections to schedule this term\n\nPython type: `list[CourseConfig]`.",
             "example": [
               {
                 "capacity": 24,
@@ -2997,6 +3013,22 @@
               }
             ]
           },
+          "course_catalog": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Course"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Catalog",
+            "description": "All valid course IDs, including unoffered courses. Defaults to IDs in courses.\n\nPython type: `list[Course] | None`."
+          },
           "courses": {
             "items": {
               "$ref": "#/components/schemas/CourseConfig-Output"
@@ -3004,7 +3036,7 @@
             "type": "array",
             "minItems": 1,
             "title": "Courses",
-            "description": "List of course configurations\n\nPython type: `list[CourseConfig]`.",
+            "description": "Course sections to schedule this term\n\nPython type: `list[CourseConfig]`.",
             "example": [
               {
                 "capacity": 24,

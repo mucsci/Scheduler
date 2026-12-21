@@ -727,6 +727,14 @@ class TimeSlotConfig(StrictBaseModel):
         return self
 
 
+def _validate_course_id(value: Course) -> Course:
+    if not value.strip():
+        raise ValueError("Course id must not be blank")
+    if value != value.strip():
+        raise ValueError("Course id must not contain leading or trailing whitespace")
+    return value
+
+
 class CourseConfig(StrictBaseModel):
     """
     Represents a course configuration.
@@ -851,14 +859,7 @@ class CourseConfig(StrictBaseModel):
                 raise ValueError(f"Course reference lists must not contain duplicate names: {duplicates}")
         return value
 
-    @field_validator("course_id")
-    @classmethod
-    def _validate_course_id(cls, value: Course) -> Course:
-        if not value.strip():
-            raise ValueError("Course id must not be blank")
-        if value != value.strip():
-            raise ValueError("Course id must not contain leading or trailing whitespace")
-        return value
+    _check_course_id = field_validator("course_id")(_validate_course_id)
 
     @field_validator("modality", mode="before")
     @classmethod
@@ -1163,9 +1164,27 @@ class SchedulerConfig(StrictBaseModel):
     List of available lab definitions
     """
 
+    course_catalog: list[Course] | None = Field(
+        default=None,
+        min_length=1,
+        description="All valid course IDs, including unoffered courses. Defaults to IDs in courses.",
+    )
+    """Unique course IDs available for section, conflict, and faculty preference references."""
+
+    @field_validator("course_catalog")
+    @classmethod
+    def _validate_course_catalog(cls, value: list[Course] | None) -> list[Course] | None:
+        if value is None:
+            return None
+        for course_id in value:
+            _validate_course_id(course_id)
+        if len(set(value)) != len(value):
+            raise ValueError("Course catalog must contain unique course IDs")
+        return value
+
     courses: list[CourseConfig] = Field(
         min_length=1,
-        description="List of course configurations",
+        description="Course sections to schedule this term",
         json_schema_extra={
             "example": [
                 {
@@ -1240,7 +1259,11 @@ class SchedulerConfig(StrictBaseModel):
         # Create sets of valid references for efficient lookup
         valid_rooms = {room.name for room in self.rooms}
         valid_labs = {lab.name for lab in self.labs}
-        valid_courses = {course.course_id for course in self.courses}
+        valid_courses = (
+            set(self.course_catalog)
+            if self.course_catalog is not None
+            else {course.course_id for course in self.courses}
+        )
         valid_faculty = {faculty.name for faculty in self.faculty}
 
         # Collect all validation errors with precise source locations.
@@ -1284,6 +1307,14 @@ class SchedulerConfig(StrictBaseModel):
 
         # Validate CourseConfig references
         for course_index, course in enumerate(self.courses):
+            if course.course_id not in valid_courses:
+                add_error(
+                    "unknown_course_id",
+                    f'Course "{course.course_id}" is missing from the course catalog',
+                    ("courses", course_index, "course_id"),
+                    course.course_id,
+                )
+
             # Validate room references
             for item_index, room in enumerate(course.room):
                 if room not in valid_rooms:

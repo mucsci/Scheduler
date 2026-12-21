@@ -4,7 +4,17 @@ description: Course sections, stable ids, delivery, resource requirements, capac
 ---
 
 The required **`courses`** list at `config.courses` contains each course section the solver must schedule. It must
-contain at least one course.
+contain at least one section.
+
+## Courses without sections
+
+Use the optional `course_catalog` field in `config` to list all valid base course IDs, including courses with no sections this term.
+For example, with `"course_catalog": ["CS101", "CS102"]`, you can remove the last CS102 section from
+`config.courses` and keep CS102 in CS101's `conflicts` and in faculty `course_preferences`.
+Only sections in `config.courses` are scheduled.
+
+Catalog IDs must be unique. Every section's `course_id`, conflict, and faculty course preference must refer to
+an ID in the catalog. If you omit the catalog or set it to `null`, the scheduler uses the IDs in `config.courses`.
 
 ## Example
 

@@ -971,3 +971,27 @@ def test_load_config_from_file_reports_nonobject_json_as_validation_error(tmp_pa
 
     with pytest.raises(ValidationError):
         load_config_from_file(CombinedConfig, path)
+
+
+def test_course_catalog_checks_sections_conflicts_and_preferences() -> None:
+    config = minimal_config_data()["config"]
+    config["course_catalog"] = ["CS102"]
+    config["courses"][0]["conflicts"] = ["CS103"]
+    config["faculty"][0]["course_preferences"] = {"CS104": 5}
+
+    with pytest.raises(ValidationError) as exc:
+        SchedulerConfig.model_validate(config)
+
+    assert {error["loc"] for error in exc.value.errors()} == {
+        ("courses", 0, "course_id"),
+        ("courses", 0, "conflicts", 0),
+        ("faculty", 0, "course_preferences", "CS104"),
+    }
+
+
+@pytest.mark.parametrize("catalog", [[], ["CS101", "CS101"], ["CS101", " "], ["CS101", " CS102"]])
+def test_course_catalog_requires_unique_valid_ids(catalog: list[str]) -> None:
+    config = minimal_config_data()["config"]
+    config["course_catalog"] = catalog
+    with pytest.raises(ValidationError, match="course_catalog"):
+        SchedulerConfig.model_validate(config)

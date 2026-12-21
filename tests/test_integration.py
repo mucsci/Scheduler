@@ -603,3 +603,15 @@ def test_server_expires_idle_sessions(minimal_combined_config: CombinedConfig, m
 
     schedule_id = asyncio.run(create_and_expire())
     assert schedule_id not in server_module.schedule_sessions
+
+
+def test_course_catalog_allows_references_to_unoffered_courses(minimal_combined_config: CombinedConfig) -> None:
+    data = minimal_combined_config.model_dump(mode="json")
+    data["config"]["course_catalog"] = ["CS101", "CS102"]
+    data["config"]["courses"][0].update(conflicts=["CS102"], faculty=None)
+    data["config"]["faculty"][0]["course_preferences"] = {"CS101": 5, "CS102": 10}
+    data["optimizer_flags"] = ["faculty_course"]
+
+    scheduler = Scheduler(CombinedConfig.model_validate(data))
+    schedule = next(scheduler.get_models())
+    assert [section.course.course_id for section in schedule] == ["CS101"]
